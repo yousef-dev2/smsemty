@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لسمسمتي، ونور عيني</title>
+<meta name="claude:search" content="صفحة اعتذار رومانسية سينمائية لرأس السنة. تضغط على قلب، وتمشي بين مشاهد: مؤقت دائري، نجوم ترسم قلب، جواب، وعود تتقلب، وسؤال فرصة جديدة. جزيئات ضوء تتشكل كلمات.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f33;--card:#241d55;--ink:#fff4f0;--rose:#ff5c8a;--gold:#ffcf6e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff0f4;--card:#fff;--ink:#2a1646;--rose:#cc2a5c;--gold:#935700}}
+:root[data-theme="light"]{--bg:#fff0f4;--card:#fff;--ink:#2a1646;--rose:#cc2a5c;--gold:#935700}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;font-size:1.15rem;line-height:1.9;overflow:hidden}
+h1,h2{font-family:'Aref Ruqaa',serif;line-height:1.5}h1{font-size:clamp(2.6rem,11vw,5rem)}h2{font-size:2.2rem}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{position:fixed;inset:0;overflow-y:auto;display:flex;padding:1.5rem;text-align:center;visibility:hidden;opacity:0;clip-path:circle(0% at 50% 60%);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),opacity .6s,visibility 0s 1.1s}
+.scene.on{visibility:visible;opacity:1;clip-path:circle(150% at 50% 60%);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),opacity .4s}
+.in{margin:auto;width:min(100%,34rem);display:flex;flex-direction:column;align-items:center;gap:1.1rem}
+.btn{background:var(--rose);color:#fff;border-radius:99px;padding:.7rem 2rem;font-weight:700;transition:transform .2s}
+.btn:active{transform:scale(.92)}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#hold{position:relative;width:190px;height:190px;touch-action:none;user-select:none;-webkit-user-select:none}
+#hold b{font-size:6rem;display:block;color:var(--rose);animation:beat 1.2s infinite}
+@keyframes beat{15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .8s}
+#sky{position:relative;width:min(100%,320px);height:290px;direction:ltr}
+#sky svg{position:absolute;inset:0;width:100%;height:100%}
+#sky button{position:absolute;width:44px;height:44px;margin:-22px;font-size:1.7rem;opacity:.5;transition:transform .5s cubic-bezier(.3,2,.5,1),opacity .3s}
+#sky button.lit{color:var(--gold);opacity:1;transform:scale(1.4) rotate(72deg);text-shadow:0 0 14px var(--gold)}
+line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .8s}
+#letter span{opacity:0;filter:blur(8px);display:inline-block;transform:translateY(10px);transition:all .7s}
+#letter span.on{opacity:1;filter:none;transform:none}
+.flip{perspective:800px;width:100%;height:8rem}
+.flip i{display:block;position:relative;height:100%;font-style:normal;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.5,.5,1)}
+.flip.on i{transform:rotateY(180deg)}
+.flip span{position:absolute;inset:0;display:grid;place-items:center;padding:.6rem;border-radius:1.2rem;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip span+span{transform:rotateY(180deg);border:2px solid var(--gold)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<section class="scene on"><div class="in">
+  <h1>يا سمسمتي</h1>
+  <button id="hold" aria-label="افتحي قلبي">
+    <svg class="absolute inset-0" viewBox="0 0 100 100"><circle id="hr" class="ring" cx="50" cy="50" r="46" stroke="var(--gold)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+    <b>♥</b>
+  </button>
+  <p>دوسي على قلبي وخليكي ضاغطة</p>
+  <label class="underline text-base cursor-pointer"><span id="pickText">اختار أغنيتنا من الموبايل</span><input id="pick" type="file" accept="audio/*" class="sr-only"></label>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2 id="title">سنة جديدة بتقرب</h2>
+  <div class="relative w-72 h-72">
+    <svg id="rings" class="w-full h-full" viewBox="0 0 100 100"></svg>
+    <div class="absolute inset-0 grid place-content-center" role="timer"><b id="big" class="text-6xl" style="color:var(--gold)"></b><span id="unit"></span></div>
+  </div>
+  <p id="small"></p>
+  <p>وأنا مش عايز أدخلها وإنتي زعلانة مني.</p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>نوّري قلبي</h2>
+  <div id="sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <p id="reason" aria-live="polite">دوسي على النجوم، نجمة نجمة</p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>حقك عليا</h2>
+  <p id="letter"></p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>وعودي ليكي</h2>
+  <p>اقلبي كل كارت</p>
+  <div id="cards" class="grid grid-cols-2 gap-3 w-full"></div>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>ليلة رأس السنة بتاعتنا</h2>
+  <p>دوسي الزرار وعدّي معايا، وبعدين المسي أي حتة تطلع ألعاب نارية</p>
+  <b id="ten" class="text-8xl" style="color:var(--gold)" aria-live="polite">10</b>
+  <button class="btn" id="midnight">ابدأي العد</button>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>فانوس أمنية 2027</h2>
+  <p>اكتبي أمنيتك وطيّريها للسما</p>
+  <input id="wish" maxlength="80" aria-label="أمنيتك" class="w-full rounded-full px-5 py-3 text-center" style="background:var(--card)">
+  <button class="btn" id="fly">طيّري الفانوس</button>
+  <p id="wished" aria-live="polite"></p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>12 شهر وأنا بحاول</h2>
+  <p>كل شهر فيه حاجة ناويها ليكي</p>
+  <div id="months" class="grid grid-cols-4 gap-2 w-full"></div>
+  <p id="month" aria-live="polite" style="min-height:4rem"></p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>امسحي وشوفي</h2>
+  <div class="relative w-full rounded-3xl overflow-hidden" style="height:11rem;background:var(--card)">
+    <p class="absolute inset-0 grid place-content-center px-4 text-2xl">لو السنين رجعت، هختارك إنتي تاني ♥</p>
+    <canvas id="scratch" class="absolute inset-0 w-full h-full" style="touch-action:none" width="340" height="176" aria-hidden="true"></canvas>
+  </div>
+  <button class="btn next">آخر سؤال</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h1 id="ask">تديني فرصة جديدة؟</h1>
+  <button class="btn" id="yes">أيوه، فرصة جديدة</button>
+  <button class="underline" id="wait">محتاجة شوية وقت</button>
+  <p id="answer" aria-live="polite"></p>
+  <a id="send" class="btn" target="_blank" rel="noopener" hidden>ابعتيلي ردك على واتساب</a>
+</div></section>
+
+<button id="mute" class="fixed left-3 text-2xl z-10" style="bottom:calc(10px + env(safe-area-inset-bottom,0px))" aria-label="كتم الصوت" hidden>🔊</button>
+
+<script>
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+
+const START=28, song=new Audio('song.mp3');
+song.preload='auto';
+let started=false,muted=false,seeked=false;
+function seekStart(){
+  if(seeked||!Number.isFinite(song.duration)||song.duration<=START)return;
+  song.currentTime=START;seeked=true;
+}
+song.addEventListener('loadedmetadata',seekStart);
+song.addEventListener('canplay',seekStart);
+song.addEventListener('ended',()=>{song.currentTime=START;song.play().catch(()=>{})});
+function store(mode,run){
+  try{const r=indexedDB.open('semsema',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
+    r.onsuccess=()=>run(r.result.transaction('s',mode).objectStore('s'))}catch(e){}
+}
+function useSong(file){song.src=URL.createObjectURL(file);started=false;seeked=false;$('pickText').textContent='أغنيتنا جاهزة ♥'}
+store('readonly',s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result)useSong(g.result)}});
+$('pick').onchange=e=>{const f=e.target.files[0];
+  if(!f||!f.type.startsWith('audio/')||f.size>2e7){$('pickText').textContent='اختار ملف صوت أصغر من 20 ميجا';return}
+  useSong(f);store('readwrite',s=>s.put(f,'song'));
+};
+function music(){
+  if(started)return;
+  seekStart();
+  song.play().then(()=>{started=true;$('mute').hidden=false}).catch(()=>{});
+}
+addEventListener('pointerdown',music,{passive:true});
+$('mute').onclick=()=>{muted=!muted;song.muted=muted;$('mute').textContent=muted?'🔇':'🔊'};
+
+const cv=$('fx'),cx=cv.getContext('2d');let W,H,until=0;
+const P=Array.from({length:700},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:Math.random()-.5,vy:Math.random()-.5,t:null}));
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();onresize=size;
+function word(text,ms){
+  if(calm)return;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+  c.font=`700 ${Math.min(W/3.2,190)}px 'Aref Ruqaa',serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H/2);
+  const d=c.getImageData(0,0,W,H).data,pts=[];
+  for(let y=0;y<H;y+=5)for(let x=0;x<W;x+=5)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
+  pts.sort(()=>Math.random()-.5);
+  P.forEach((p,i)=>p.t=pts.length?pts[i%pts.length]:null);until=Date.now()+ms;
+}
+(function draw(){
+  cx.clearRect(0,0,W,H);
+  const on=Date.now()<until,s=getComputedStyle(document.documentElement),c=[s.getPropertyValue('--rose'),s.getPropertyValue('--gold')];
+  P.forEach((p,i)=>{
+    if(on&&p.t){p.x+=(p.t[0]-p.x)*.07;p.y+=(p.t[1]-p.y)*.07}
+    else if(!calm){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H}
+    if(!on&&i>90)return;
+    cx.globalAlpha=on?1:.55;cx.fillStyle=c[i%2];cx.fillRect(p.x,p.y,3,3);
+  });
+  requestAnimationFrame(draw);
+})();
+
+addEventListener('pointerdown',e=>{
+  if(calm)return;const h=document.createElement('span');h.textContent='♥';
+  h.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;color:var(--rose);font-size:1.6rem;pointer-events:none;z-index:30`;
+  document.body.append(h);
+  h.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-140px) scale(2)',opacity:0}],900).onfinish=()=>h.remove();
+});
+
+const scenes=all('.scene');let now=0;
+scenes.forEach(s=>s.inert=!s.classList.contains('on'));
+function go(i){
+  scenes[now].classList.remove('on');scenes[now].inert=true;now=i;
+  scenes[i].classList.add('on');scenes[i].inert=false;
+  if(i===3)write();
+}
+all('.next').forEach(b=>b.onclick=()=>go(now+1));
+
+let holding;const hold=$('hold');
+function open(){if(now)return;word('بحبك',2800);setTimeout(()=>go(1),calm?0:3000)}
+let opened=false;const once=()=>{if(!opened){opened=true;open()}};
+hold.onpointerdown=()=>{music();$('hr').style.transition='stroke-dashoffset 1.3s linear';$('hr').style.strokeDashoffset=0;holding=setTimeout(once,1300)};
+hold.onpointerup=hold.onpointerleave=hold.onpointercancel=e=>{if(e.type==='pointerup')music();clearTimeout(holding);if(!opened){$('hr').style.transition='.3s';$('hr').style.strokeDashoffset=100}};
+hold.onclick=e=>{music();if(e.detail===0)once()};
+hold.oncontextmenu=e=>e.preventDefault();
+
+const units=[['يوم',86400,365,46],['ساعة',3600,24,39],['دقيقة',60,60,32],['ثانية',1,60,25]];
+const rings=units.map((u,i)=>{
+  const base={cx:50,cy:50,r:u[3],pathLength:100};
+  $('rings').append(svgEl('circle',{...base,stroke:'var(--card)'}));
+  const c=svgEl('circle',{...base,class:'ring',stroke:i%2?'var(--gold)':'var(--rose)','stroke-dasharray':100});
+  $('rings').append(c);return c;
+});
+let party=false;
+function tick(){
+  let s=Math.max(0,Math.floor((new Date(2027,0,1)-new Date())/1000));
+  if(!s){$('title').textContent='كل سنة وإنتي حبيبتي';$('big').textContent='2027';$('unit').textContent='';$('small').textContent='';
+    if(!party&&now){party=true;word('2027',5000)}return}
+  const v=units.map(u=>{const n=Math.floor(s/u[1]);s%=u[1];return n});
+  v.forEach((n,i)=>rings[i].style.strokeDashoffset=100-n/units[i][2]*100);
+  const k=v.findIndex(n=>n>0);$('big').textContent=v[k];$('unit').textContent=units[k][0];
+  $('small').textContent=v.map((n,i)=>n+' '+units[i][0]).join('، ');
+}
+tick();setInterval(tick,1000);
+
+const R=['ضحكتك بتصلّح يومي','عينيكي نوري','بتفهميني من غير كلام','قلبك أطيب قلب','صوتك راحتي','زعلك بيوجعني','معاكي ببقى أحسن','إنتي أغلى حاجة','ومليش غيرك'];
+const pts=R.map((_,i)=>{const a=i/R.length*2*Math.PI;return [50+16*Math.sin(a)**3*2.7,45-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*2.7]});
+const lines=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],l=svgEl('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],pathLength:100});$('sky').firstElementChild.append(l);return l});
+const lit=new Set();
+pts.forEach((p,i)=>{
+  const b=document.createElement('button');b.textContent='★';b.setAttribute('aria-label','نجمة '+(i+1));
+  b.style.left=p[0]+'%';b.style.top=p[1]+'%';$('sky').append(b);
+  b.onclick=()=>{
+    b.classList.add('lit');lit.add(i);$('reason').textContent=R[i];
+    lines.forEach((l,j)=>{if(lit.has(j)&&lit.has((j+1)%R.length))l.style.strokeDashoffset=0});
+    if(lit.size===R.length){$('reason').textContent='شايفة؟ كل نجومي بترسم قلب ليكي';word('♥',2500)}
+  };
+});
+
+const LETTER='سمسمتي، أنا آسف على كل حاجة عملتها وزعلتك. مش هبرر ولا هلف وأدور، زعلك حقك. عايز أسمعك للآخر، وأفهم إيه اللي وجعك، وأتغير بالفعل مش بالكلام. مش هبطل أحاول علشانك بالطريقة اللي تريحك. إنتي أغلى حاجة عندي، ومش عايز من الدنيا غيرك.';
+LETTER.split(' ').forEach(w=>{const s=document.createElement('span');s.textContent=w;$('letter').append(s,' ')});
+let wrote=false;
+function write(){if(wrote)return;wrote=true;all('#letter span').forEach((s,i)=>setTimeout(()=>s.classList.add('on'),900+i*(calm?0:170)))}
+
+['هسمعك قبل ما أرد','مش هسيبك زعلانة من غير ما أطمن عليكي','هحترم وقتك ومساحتك','هقول «أنا غلطان» من غير مكابرة'].forEach((t,i)=>{
+  const b=document.createElement('button');b.className='flip';
+  b.innerHTML=`<i><span class="text-4xl">♥</span><span aria-hidden="true">${t}</span></i>`;
+  b.setAttribute('aria-label','وعد '+(i+1));
+  b.onclick=()=>{b.classList.add('on');b.setAttribute('aria-label',t)};$('cards').append(b);
+});
+
+function boom(x,y){
+  if(calm)return;
+  for(let i=0;i<28;i++){
+    const d=document.createElement('span'),a=i/28*6.283,r=60+Math.random()*90;
+    d.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:7px;height:7px;border-radius:9px;pointer-events:none;z-index:25;background:var(${i%2?'--gold':'--rose'})`;
+    document.body.append(d);
+    d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+50}px) scale(.2)`,opacity:0}],{duration:1200,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>d.remove();
+  }
+}
+const show=()=>{for(let i=0;i<9;i++)setTimeout(()=>boom(Math.random()*innerWidth,Math.random()*innerHeight*.7),i*350)};
+addEventListener('pointerdown',e=>{if(now===5)boom(e.clientX,e.clientY)});
+$('midnight').onclick=()=>{
+  let n=10;$('midnight').disabled=true;$('ten').textContent=n;
+  const t=setInterval(()=>{
+    $('ten').textContent=--n;
+    $('ten').animate([{transform:'scale(2)',opacity:0},{transform:'none',opacity:1}],500);
+    if(!n){clearInterval(t);$('ten').textContent='كل سنة وإنتي حبيبتي';$('ten').style.fontSize='2.4rem';show();word('2027',4000)}
+  },1000);
+};
+
+let wish='';
+$('fly').onclick=()=>{
+  const v=$('wish').value.trim();
+  if(!v){$('wished').textContent='اكتبي أمنيتك الأول';return}
+  wish=v;$('wish').value='';$('wished').textContent='أمنيتك طارت، ونفسي أكون جزء منها';
+  const l=document.createElement('span');l.textContent='🏮';
+  l.style.cssText='position:fixed;left:45%;bottom:0;font-size:4rem;pointer-events:none;z-index:25';
+  document.body.append(l);
+  l.animate([{transform:'none'},{transform:`translate(40px,${-innerHeight*.6}px)`},{transform:`translate(-30px,${-innerHeight-90}px) scale(.4)`}],calm?1:5000).onfinish=()=>l.remove();
+};
+
+['أبدأ السنة وأنا بسمعك','أقولك بحبك كل يوم','أبقى أهدى وقت الخلاف','أفتكر التفاصيل اللي تهمك','أشجعك في حلمك','أسألك: إيه مضايقك؟','أحترم مساحتك','أوفي بكلمتي','أطمنك من غير ما تطلبي','أعترف بغلطي بسرعة','أشكرك على وجودك','نقفل السنة وإنتي مبسوطة'].forEach((t,i)=>{
+  const b=document.createElement('button');b.textContent=i+1;b.className='rounded-2xl py-3';b.style.background='var(--card)';
+  b.setAttribute('aria-label','شهر '+(i+1));
+  b.onclick=()=>{$('month').textContent=t;b.style.background='var(--rose)';b.style.color='#fff';b.animate([{transform:'rotateY(0)'},{transform:'rotateY(360deg)'}],calm?1:600)};
+  $('months').append(b);
+});
+
+const sc=$('scratch'),sx=sc.getContext('2d');
+sx.fillStyle='#d9a441';sx.fillRect(0,0,340,176);sx.fillStyle='#2a1646';sx.font='700 24px Tajawal,sans-serif';sx.textAlign='center';sx.fillText('امسحي بصباعك هنا',170,95);
+sc.onpointermove=sc.onpointerdown=e=>{
+  if(e.type==='pointermove'&&!e.buttons)return;
+  const r=sc.getBoundingClientRect();sx.globalCompositeOperation='destination-out';
+  sx.beginPath();sx.arc((e.clientX-r.left)*340/r.width,(e.clientY-r.top)*176/r.height,24,0,7);sx.fill();
+};
+
+function reply(msg,wa){if(wish)wa+=' وأمنيتي: '+wish;$('answer').textContent=msg;$('send').href='https://wa.me/201550770150?text='+encodeURIComponent(wa);$('send').hidden=false}
+$('yes').onclick=()=>{word('بحبك',5000);$('ask').textContent='وعد هحافظ عليها';reply('إنتي أحلى بداية لسنة جديدة.','قريت الجواب، وهديك فرصة جديدة ❤️')};
+$('wait').onclick=()=>reply('حقك. خدي وقتك، وأنا هنا لما تحبي تتكلمي.','قريت الجواب، ومحتاجة شوية وقت.');
+</script>
+</body>
+</html>
