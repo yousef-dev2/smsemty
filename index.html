@@ -37,7 +37,6 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
 .flip.on i{transform:rotateY(180deg)}
 .flip span{position:absolute;inset:0;display:grid;place-items:center;padding:.6rem;border-radius:1.2rem;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip span+span{transform:rotateY(180deg);border:2px solid var(--gold)}
-#mute{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:999px;padding:6px 14px;font-size:1.05rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -147,7 +146,7 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
   <a id="send" class="btn" target="_blank" rel="noopener" hidden>ابعتيلي ردك على واتساب</a>
 </div></section>
 
-<button id="mute" type="button" aria-label="التحكم في الصوت">▶️</button>
+<button id="mute" class="fixed left-3 text-2xl z-10" style="bottom:calc(10px + env(safe-area-inset-bottom,0px))" aria-label="كتم الصوت" hidden>🔊</button>
 
 <script>
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
@@ -155,90 +154,33 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NS='http://www.w3.org/2000/svg';
 const svgEl=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
 
-const START=28;
-const SONG_URLS=['./song.mp3','https://yousef-dev2.github.io/smsemty/song.mp3'];
-const song=new Audio();
+const START=28, song=new Audio('song.mp3');
 song.preload='auto';
-song.playsInline=true;
-let urlIdx=0,started=false,muted=false,seeked=false,localFile=false;
-
-function setSource(i){
-  urlIdx=i;
-  seeked=false;
-  song.src=SONG_URLS[i];
-  song.load();
+let started=false,muted=false,seeked=false;
+function seekStart(){
+  if(seeked||!Number.isFinite(song.duration)||song.duration<=START)return;
+  song.currentTime=START;seeked=true;
 }
-setSource(0);
-
-function seekToStart(){
-  if(seeked)return;
-  if(Number.isFinite(song.duration)&&song.duration>START){
-    try{song.currentTime=START;seeked=true;}catch(_){}
-  }
-}
-song.addEventListener('loadedmetadata',seekToStart);
-song.addEventListener('canplay',seekToStart);
-song.addEventListener('playing',()=>{
-  started=true;
-  $('mute').textContent=muted?'🔇':'🔊';
-  if(!seeked&&Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
-    try{song.currentTime=START;seeked=true;}catch(_){}
-  }
-});
-song.addEventListener('ended',()=>{
-  try{song.currentTime=Number.isFinite(song.duration)&&song.duration>START?START:0;}catch(_){}
-  song.play().catch(()=>{});
-});
-song.addEventListener('error',()=>{
-  if(!localFile&&urlIdx+1<SONG_URLS.length){
-    setSource(urlIdx+1);
-  }else{
-    $('mute').textContent='▶️';
-    $('pickText').textContent='تعذر تحميل الأغنية — اختاريها من الموبايل';
-  }
-});
-
+song.addEventListener('loadedmetadata',seekStart);
+song.addEventListener('canplay',seekStart);
+song.addEventListener('ended',()=>{song.currentTime=START;song.play().catch(()=>{})});
 function store(mode,run){
   try{const r=indexedDB.open('semsema',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
     r.onsuccess=()=>run(r.result.transaction('s',mode).objectStore('s'))}catch(e){}
 }
-function useSong(file){
-  localFile=true;
-  seeked=false;
-  started=false;
-  song.src=URL.createObjectURL(file);
-  $('pickText').textContent='أغنيتنا جاهزة ♥';
-}
+function useSong(file){song.src=URL.createObjectURL(file);started=false;seeked=false;$('pickText').textContent='أغنيتنا جاهزة ♥'}
 store('readonly',s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result)useSong(g.result)}});
 $('pick').onchange=e=>{const f=e.target.files[0];
   if(!f||!f.type.startsWith('audio/')||f.size>2e7){$('pickText').textContent='اختار ملف صوت أصغر من 20 ميجا';return}
   useSong(f);store('readwrite',s=>s.put(f,'song'));
 };
-
 function music(){
-  if(started&&!song.paused)return;
-  seekToStart();
-  const p=song.play();
-  if(p&&p.then){
-    p.then(()=>{
-      started=true;
-      $('mute').textContent=muted?'🔇':'🔊';
-      setTimeout(()=>{
-        if(Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
-          try{song.currentTime=START;seeked=true;}catch(_){}
-        }
-      },400);
-    }).catch(()=>{$('mute').textContent='▶️';});
-  }
+  if(started)return;
+  seekStart();
+  song.play().then(()=>{started=true;$('mute').hidden=false}).catch(()=>{});
 }
-['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,music,{passive:true}));
-$('mute').onclick=e=>{
-  e.stopPropagation();
-  if(!started||song.paused){music();return;}
-  muted=!muted;
-  song.muted=muted;
-  $('mute').textContent=muted?'🔇':'🔊';
-};
+addEventListener('pointerdown',music,{passive:true});
+$('mute').onclick=()=>{muted=!muted;song.muted=muted;$('mute').textContent=muted?'🔇':'🔊'};
 
 const cv=$('fx'),cx=cv.getContext('2d');let W,H,until=0;
 const P=Array.from({length:700},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:Math.random()-.5,vy:Math.random()-.5,t:null}));
@@ -383,6 +325,7 @@ function reply(msg,wa){if(wish)wa+=' وأمنيتي: '+wish;$('answer').textCont
 $('yes').onclick=()=>{word('بحبك',5000);$('ask').textContent='وعد هحافظ عليها';reply('إنتي أحلى بداية لسنة جديدة.','قريت الجواب، وهديك فرصة جديدة ❤️')};
 $('wait').onclick=()=>reply('حقك. خدي وقتك، وأنا هنا لما تحبي تتكلمي.','قريت الجواب، ومحتاجة شوية وقت.');
 
+/* ===== بلالين زعل 2026 ===== */
 const BAD=['الزعل','الخصام','السكوت الطويل','سوء الفهم','العِند','البعد'];
 let pops=0;
 BAD.forEach((t,i)=>{
@@ -396,6 +339,7 @@ BAD.forEach((t,i)=>{
   if(!calm)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'}],{duration:1400+i*170,iterations:Infinity,direction:'alternate'});
 });
 
+/* ===== شجرة السنة الجديدة ===== */
 let lamps=0;
 [1,2,3,4,5].forEach(n=>{
   const row=document.createElement('div');
@@ -411,6 +355,7 @@ let lamps=0;
   $('tree').append(row);
 });
 
+/* ===== ورق احتفال بينزل طول الوقت ===== */
 if(!calm)setInterval(()=>{
   if(document.hidden)return;
   const d=document.createElement('span');d.textContent=['✨','❄','♥','🎊'][Math.random()*4|0];
