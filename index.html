@@ -37,11 +37,7 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
 .flip.on i{transform:rotateY(180deg)}
 .flip span{position:absolute;inset:0;display:grid;place-items:center;padding:.6rem;border-radius:1.2rem;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip span+span{transform:rotateY(180deg);border:2px solid var(--gold)}
-#ytDock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-#ytPanel{width:220px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-#ytPanel iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-#ytBar{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;font-size:.78rem}
-#ytToggle{background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+#mute{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:999px;padding:6px 14px;font-size:1.05rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -55,7 +51,7 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
     <b>♥</b>
   </button>
   <p>دوسي على قلبي وخليكي ضاغطة</p>
-  <button id="playGate" type="button" class="btn text-base py-2 px-5">▶️ شغّلي الأغنية (من الثانية 28)</button>
+  <label class="underline text-base cursor-pointer"><span id="pickText">اختار أغنيتنا من الموبايل</span><input id="pick" type="file" accept="audio/*" class="sr-only"></label>
 </div></section>
 
 <section class="scene"><div class="in">
@@ -151,16 +147,7 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
   <a id="send" class="btn" target="_blank" rel="noopener" hidden>ابعتيلي ردك على واتساب</a>
 </div></section>
 
-<div id="ytDock">
-  <div id="ytPanel" hidden>
-    <iframe id="ytFrame" title="من أول دقيقة" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    <div id="ytBar">
-      <span>من أول دقيقة • 0:28</span>
-      <button id="ytHide" type="button" class="underline">تصغير</button>
-    </div>
-  </div>
-  <button id="ytToggle" type="button">🎵 الأغنية</button>
-</div>
+<button id="mute" type="button" aria-label="التحكم في الصوت">▶️</button>
 
 <script>
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
@@ -168,23 +155,90 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NS='http://www.w3.org/2000/svg';
 const svgEl=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
 
-const YT_SRC='https://www.youtube.com/embed/O--o-O-ABBw?start=28&autoplay=1&rel=0';
-let ytLoaded=false;
-function openYt(){
-  $('ytPanel').hidden=false;
-  if(!ytLoaded){
-    $('ytFrame').src=YT_SRC;
-    ytLoaded=true;
-  }
-  if($('playGate'))$('playGate').hidden=true;
+const START=28;
+const SONG_URLS=['./song.mp3','https://yousef-dev2.github.io/smsemty/song.mp3'];
+const song=new Audio();
+song.preload='auto';
+song.playsInline=true;
+let urlIdx=0,started=false,muted=false,seeked=false,localFile=false;
+
+function setSource(i){
+  urlIdx=i;
+  seeked=false;
+  song.src=SONG_URLS[i];
+  song.load();
 }
-$('ytToggle').onclick=e=>{
-  e.stopPropagation();
-  if($('ytPanel').hidden)openYt();
-  else $('ytPanel').hidden=true;
+setSource(0);
+
+function seekToStart(){
+  if(seeked)return;
+  if(Number.isFinite(song.duration)&&song.duration>START){
+    try{song.currentTime=START;seeked=true;}catch(_){}
+  }
+}
+song.addEventListener('loadedmetadata',seekToStart);
+song.addEventListener('canplay',seekToStart);
+song.addEventListener('playing',()=>{
+  started=true;
+  $('mute').textContent=muted?'🔇':'🔊';
+  if(!seeked&&Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
+    try{song.currentTime=START;seeked=true;}catch(_){}
+  }
+});
+song.addEventListener('ended',()=>{
+  try{song.currentTime=Number.isFinite(song.duration)&&song.duration>START?START:0;}catch(_){}
+  song.play().catch(()=>{});
+});
+song.addEventListener('error',()=>{
+  if(!localFile&&urlIdx+1<SONG_URLS.length){
+    setSource(urlIdx+1);
+  }else{
+    $('mute').textContent='▶️';
+    $('pickText').textContent='تعذر تحميل الأغنية — اختاريها من الموبايل';
+  }
+});
+
+function store(mode,run){
+  try{const r=indexedDB.open('semsema',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
+    r.onsuccess=()=>run(r.result.transaction('s',mode).objectStore('s'))}catch(e){}
+}
+function useSong(file){
+  localFile=true;
+  seeked=false;
+  started=false;
+  song.src=URL.createObjectURL(file);
+  $('pickText').textContent='أغنيتنا جاهزة ♥';
+}
+store('readonly',s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result)useSong(g.result)}});
+$('pick').onchange=e=>{const f=e.target.files[0];
+  if(!f||!f.type.startsWith('audio/')||f.size>2e7){$('pickText').textContent='اختار ملف صوت أصغر من 20 ميجا';return}
+  useSong(f);store('readwrite',s=>s.put(f,'song'));
 };
-$('ytHide').onclick=e=>{e.stopPropagation();$('ytPanel').hidden=true;};
-$('playGate').onclick=e=>{e.stopPropagation();openYt();};
+
+function music(){
+  if(started&&!song.paused)return;
+  seekToStart();
+  const p=song.play();
+  if(p&&p.then){
+    p.then(()=>{
+      started=true;
+      $('mute').textContent=muted?'🔇':'🔊';
+      setTimeout(()=>{
+        if(Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
+          try{song.currentTime=START;seeked=true;}catch(_){}
+        }
+      },400);
+    }).catch(()=>{$('mute').textContent='▶️';});
+  }
+}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,music,{passive:true}));
+$('mute').onclick=e=>{
+  e.stopPropagation();
+  if(!started||song.paused){music();return;}
+  muted=!muted;
+  song.muted=muted;
+  $('mute').textContent=muted?'🔇':'🔊';
+};
 
 const cv=$('fx'),cx=cv.getContext('2d');let W,H,until=0;
 const P=Array.from({length:700},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:Math.random()-.5,vy:Math.random()-.5,t:null}));
@@ -229,9 +283,9 @@ all('.next').forEach(b=>b.onclick=()=>go(now+1));
 let holding;const hold=$('hold');
 function open(){if(now)return;word('بحبك',2800);setTimeout(()=>go(1),calm?0:3000)}
 let opened=false;const once=()=>{if(!opened){opened=true;open()}};
-hold.onpointerdown=()=>{openYt();$('hr').style.transition='stroke-dashoffset 1.3s linear';$('hr').style.strokeDashoffset=0;holding=setTimeout(once,1300)};
-hold.onpointerup=hold.onpointerleave=hold.onpointercancel=e=>{if(e.type==='pointerup')openYt();clearTimeout(holding);if(!opened){$('hr').style.transition='.3s';$('hr').style.strokeDashoffset=100}};
-hold.onclick=e=>{openYt();if(e.detail===0)once()};
+hold.onpointerdown=()=>{music();$('hr').style.transition='stroke-dashoffset 1.3s linear';$('hr').style.strokeDashoffset=0;holding=setTimeout(once,1300)};
+hold.onpointerup=hold.onpointerleave=hold.onpointercancel=e=>{if(e.type==='pointerup')music();clearTimeout(holding);if(!opened){$('hr').style.transition='.3s';$('hr').style.strokeDashoffset=100}};
+hold.onclick=e=>{music();if(e.detail===0)once()};
 hold.oncontextmenu=e=>e.preventDefault();
 
 const units=[['يوم',86400,365,46],['ساعة',3600,24,39],['دقيقة',60,60,32],['ثانية',1,60,25]];
