@@ -50,6 +50,7 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
     <b>♥</b>
   </button>
   <p>دوسي على قلبي وخليكي ضاغطة</p>
+  <button id="playGate" type="button" class="btn text-base py-2 px-5">▶️ شغّلي الأغنية (من الثانية 28)</button>
   <label class="underline text-base cursor-pointer"><span id="pickText">اختار أغنيتنا من الموبايل</span><input id="pick" type="file" accept="audio/*" class="sr-only"></label>
 </div></section>
 
@@ -155,37 +156,50 @@ const NS='http://www.w3.org/2000/svg';
 const svgEl=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
 
 const START=28;
-const REMOTE_SONG='https://yousef-dev2.github.io/smsemty/Albumaty.Com_alysa_mn_awl_dkykt_-_ma_sad_lmgrd.mp3';
+const SOURCES=[
+  encodeURI('https://yousef-dev2.github.io/smsemty/Albumaty.Com_alysa_mn_awl_dkykt_-_ma_sad_lmgrd.mp3'),
+  'https://yousef-dev2.github.io/smsemty/song.mp3',
+  './song.mp3'
+];
 const song=new Audio();
 song.preload='auto';
-let started=false,muted=false,seekApplied=false,usingLocal=false;
+song.playsInline=true;
+let srcIdx=0,started=false,muted=false,seeked=false,localFile=false;
 
-function seekStart(){
-  if(seekApplied)return;
-  if(Number.isFinite(song.duration)&&song.duration>START){
-    try{song.currentTime=START;seekApplied=true;}catch(e){}
-  }
-}
-function loadRemote(){
-  if(usingLocal)return;
-  seekApplied=false;
-  song.src=REMOTE_SONG;
+function setSrc(i){
+  srcIdx=i;
+  seeked=false;
+  song.src=SOURCES[i];
   song.load();
 }
-loadRemote();
+setSrc(0);
 
-song.addEventListener('loadedmetadata',seekStart);
-song.addEventListener('canplay',seekStart);
+function seekToStart(){
+  if(seeked)return;
+  if(Number.isFinite(song.duration)&&song.duration>START){
+    try{song.currentTime=START;seeked=true;}catch(_){}
+  }
+}
+song.addEventListener('loadedmetadata',seekToStart);
+song.addEventListener('canplay',seekToStart);
+song.addEventListener('playing',()=>{
+  started=true;
+  $('mute').hidden=false;
+  $('mute').textContent=muted?'🔇':'🔊';
+  if($('playGate'))$('playGate').hidden=true;
+  if(!seeked&&Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
+    try{song.currentTime=START;seeked=true;}catch(_){}
+  }
+});
 song.addEventListener('ended',()=>{
-  try{song.currentTime=Number.isFinite(song.duration)&&song.duration>START?START:0;}catch(e){}
+  try{song.currentTime=Number.isFinite(song.duration)&&song.duration>START?START:0;}catch(_){}
   song.play().catch(()=>{});
 });
 song.addEventListener('error',()=>{
-  if(!usingLocal&&song.src!==new URL('song.mp3',location.href).href){
-    song.src='song.mp3';
-    song.load();
-  }else{
-    $('pickText').textContent='تعذر تحميل الأغنية — اختاريها من الموبايل';
+  if(!localFile&&srcIdx+1<SOURCES.length){
+    setSrc(srcIdx+1);
+  }else if($('playGate')){
+    $('playGate').textContent='ملف الصوت غير متاح — اختاريها من الموبايل';
   }
 });
 
@@ -194,10 +208,10 @@ function store(mode,run){
     r.onsuccess=()=>run(r.result.transaction('s',mode).objectStore('s'))}catch(e){}
 }
 function useSong(file){
-  usingLocal=true;
-  seekApplied=false;
-  song.src=URL.createObjectURL(file);
+  localFile=true;
+  seeked=false;
   started=false;
+  song.src=URL.createObjectURL(file);
   $('pickText').textContent='أغنيتنا جاهزة ♥';
 }
 store('readonly',s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result)useSong(g.result)}});
@@ -207,22 +221,34 @@ $('pick').onchange=e=>{const f=e.target.files[0];
 };
 
 function music(){
-  if(started)return;
-  seekStart();
-  song.play().then(()=>{
-    started=true;
-    $('mute').hidden=false;
-    if(!seekApplied){
+  if(started&&!song.paused)return;
+  seekToStart();
+  const p=song.play();
+  if(p&&p.then){
+    p.then(()=>{
+      started=true;
+      $('mute').hidden=false;
+      $('mute').textContent=muted?'🔇':'🔊';
+      if($('playGate'))$('playGate').hidden=true;
       setTimeout(()=>{
-        if(Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<START-1){
-          try{song.currentTime=START;seekApplied=true;}catch(e){}
+        if(Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<5){
+          try{song.currentTime=START;seeked=true;}catch(_){}
         }
-      },400);
-    }
-  }).catch(()=>{});
+      },450);
+    }).catch(()=>{
+      if($('playGate'))$('playGate').hidden=false;
+    });
+  }
 }
-addEventListener('pointerdown',music,{passive:true});
-$('mute').onclick=()=>{muted=!muted;song.muted=muted;$('mute').textContent=muted?'🔇':'🔊'};
+$('playGate').onclick=e=>{e.stopPropagation();music();};
+['pointerdown','touchstart','keydown'].forEach(ev=>
+  document.addEventListener(ev,music,{passive:true})
+);
+$('mute').onclick=e=>{
+  e.stopPropagation();
+  if(!started||song.paused){music();return;}
+  muted=!muted;song.muted=muted;$('mute').textContent=muted?'🔇':'🔊';
+};
 
 const cv=$('fx'),cx=cv.getContext('2d');let W,H,until=0;
 const P=Array.from({length:700},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:Math.random()-.5,vy:Math.random()-.5,t:null}));
