@@ -154,30 +154,72 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NS='http://www.w3.org/2000/svg';
 const svgEl=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
 
-const START=28, song=new Audio('song.mp3');
+const START=28;
+const REMOTE_SONG='https://yousef-dev2.github.io/smsemty/Albumaty.Com_alysa_mn_awl_dkykt_-_ma_sad_lmgrd.mp3';
+const song=new Audio();
 song.preload='auto';
-let started=false,muted=false,seeked=false;
+let started=false,muted=false,seekApplied=false,usingLocal=false;
+
 function seekStart(){
-  if(seeked||!Number.isFinite(song.duration)||song.duration<=START)return;
-  song.currentTime=START;seeked=true;
+  if(seekApplied)return;
+  if(Number.isFinite(song.duration)&&song.duration>START){
+    try{song.currentTime=START;seekApplied=true;}catch(e){}
+  }
 }
+function loadRemote(){
+  if(usingLocal)return;
+  seekApplied=false;
+  song.src=REMOTE_SONG;
+  song.load();
+}
+loadRemote();
+
 song.addEventListener('loadedmetadata',seekStart);
 song.addEventListener('canplay',seekStart);
-song.addEventListener('ended',()=>{song.currentTime=START;song.play().catch(()=>{})});
+song.addEventListener('ended',()=>{
+  try{song.currentTime=Number.isFinite(song.duration)&&song.duration>START?START:0;}catch(e){}
+  song.play().catch(()=>{});
+});
+song.addEventListener('error',()=>{
+  if(!usingLocal&&song.src!==new URL('song.mp3',location.href).href){
+    song.src='song.mp3';
+    song.load();
+  }else{
+    $('pickText').textContent='تعذر تحميل الأغنية — اختاريها من الموبايل';
+  }
+});
+
 function store(mode,run){
   try{const r=indexedDB.open('semsema',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
     r.onsuccess=()=>run(r.result.transaction('s',mode).objectStore('s'))}catch(e){}
 }
-function useSong(file){song.src=URL.createObjectURL(file);started=false;seeked=false;$('pickText').textContent='أغنيتنا جاهزة ♥'}
+function useSong(file){
+  usingLocal=true;
+  seekApplied=false;
+  song.src=URL.createObjectURL(file);
+  started=false;
+  $('pickText').textContent='أغنيتنا جاهزة ♥';
+}
 store('readonly',s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result)useSong(g.result)}});
 $('pick').onchange=e=>{const f=e.target.files[0];
   if(!f||!f.type.startsWith('audio/')||f.size>2e7){$('pickText').textContent='اختار ملف صوت أصغر من 20 ميجا';return}
   useSong(f);store('readwrite',s=>s.put(f,'song'));
 };
+
 function music(){
   if(started)return;
   seekStart();
-  song.play().then(()=>{started=true;$('mute').hidden=false}).catch(()=>{});
+  song.play().then(()=>{
+    started=true;
+    $('mute').hidden=false;
+    if(!seekApplied){
+      setTimeout(()=>{
+        if(Number.isFinite(song.duration)&&song.duration>START&&song.currentTime<START-1){
+          try{song.currentTime=START;seekApplied=true;}catch(e){}
+        }
+      },400);
+    }
+  }).catch(()=>{});
 }
 addEventListener('pointerdown',music,{passive:true});
 $('mute').onclick=()=>{muted=!muted;song.muted=muted;$('mute').textContent=muted?'🔇':'🔊'};
@@ -325,7 +367,6 @@ function reply(msg,wa){if(wish)wa+=' وأمنيتي: '+wish;$('answer').textCont
 $('yes').onclick=()=>{word('بحبك',5000);$('ask').textContent='وعد هحافظ عليها';reply('إنتي أحلى بداية لسنة جديدة.','قريت الجواب، وهديك فرصة جديدة ❤️')};
 $('wait').onclick=()=>reply('حقك. خدي وقتك، وأنا هنا لما تحبي تتكلمي.','قريت الجواب، ومحتاجة شوية وقت.');
 
-/* ===== بلالين زعل 2026 ===== */
 const BAD=['الزعل','الخصام','السكوت الطويل','سوء الفهم','العِند','البعد'];
 let pops=0;
 BAD.forEach((t,i)=>{
@@ -339,7 +380,6 @@ BAD.forEach((t,i)=>{
   if(!calm)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'}],{duration:1400+i*170,iterations:Infinity,direction:'alternate'});
 });
 
-/* ===== شجرة السنة الجديدة ===== */
 let lamps=0;
 [1,2,3,4,5].forEach(n=>{
   const row=document.createElement('div');
@@ -355,7 +395,6 @@ let lamps=0;
   $('tree').append(row);
 });
 
-/* ===== ورق احتفال بينزل طول الوقت ===== */
 if(!calm)setInterval(()=>{
   if(document.hidden)return;
   const d=document.createElement('span');d.textContent=['✨','❄','♥','🎊'][Math.random()*4|0];
