@@ -115,6 +115,26 @@ line{stroke:var(--rose);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:10
     <p class="absolute inset-0 grid place-content-center px-4 text-2xl">لو السنين رجعت، هختارك إنتي تاني ♥</p>
     <canvas id="scratch" class="absolute inset-0 w-full h-full" style="touch-action:none" width="340" height="176" aria-hidden="true"></canvas>
   </div>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>فرقعي زعل 2026</h2>
+  <p>كل بلونة شايلة حاجة مش عايزينها تعدي معانا للسنة الجديدة</p>
+  <div id="balloons" class="grid grid-cols-3 gap-4 w-full"></div>
+  <p id="popped" aria-live="polite" style="min-height:2rem"></p>
+  <button class="btn next">كمّلي</button>
+</div></section>
+
+<section class="scene"><div class="in">
+  <h2>نوّري شجرة 2027</h2>
+  <p>دوسي على كل لمبة لحد ما النجمة تنور</p>
+  <div class="flex flex-col items-center">
+    <span id="top" class="text-5xl" style="opacity:.25">⭐</span>
+    <div id="tree" class="flex flex-col items-center"></div>
+    <span class="text-4xl">🎁🎁🎁</span>
+  </div>
+  <p id="treeMsg" aria-live="polite" style="min-height:4rem"></p>
   <button class="btn next">آخر سؤال</button>
 </div></section>
 
@@ -304,6 +324,45 @@ sc.onpointermove=sc.onpointerdown=e=>{
 function reply(msg,wa){if(wish)wa+=' وأمنيتي: '+wish;$('answer').textContent=msg;$('send').href='https://wa.me/201550770150?text='+encodeURIComponent(wa);$('send').hidden=false}
 $('yes').onclick=()=>{word('بحبك',5000);$('ask').textContent='وعد هحافظ عليها';reply('إنتي أحلى بداية لسنة جديدة.','قريت الجواب، وهديك فرصة جديدة ❤️')};
 $('wait').onclick=()=>reply('حقك. خدي وقتك، وأنا هنا لما تحبي تتكلمي.','قريت الجواب، ومحتاجة شوية وقت.');
+
+/* ===== بلالين زعل 2026 ===== */
+const BAD=['الزعل','الخصام','السكوت الطويل','سوء الفهم','العِند','البعد'];
+let pops=0;
+BAD.forEach((t,i)=>{
+  const b=document.createElement('button');b.innerHTML=`<span class="block text-6xl">🎈</span><span>${t}</span>`;
+  b.onclick=()=>{
+    const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+30);b.disabled=true;b.style.visibility='hidden';
+    $('popped').textContent=++pops===BAD.length?'خلاص، ندخل 2027 بقلب أبيض لو إنتي حابة':'راح '+t;
+    if(pops===BAD.length)word('2027',3000);
+  };
+  $('balloons').append(b);
+  if(!calm)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'}],{duration:1400+i*170,iterations:Infinity,direction:'alternate'});
+});
+
+/* ===== شجرة السنة الجديدة ===== */
+let lamps=0;
+[1,2,3,4,5].forEach(n=>{
+  const row=document.createElement('div');
+  for(let i=0;i<n;i++){
+    const b=document.createElement('button');b.textContent='🌲';b.className='text-4xl w-12 h-12';b.setAttribute('aria-label','لمبة');
+    b.onclick=()=>{
+      if(b.textContent!=='🌲')return;
+      b.textContent=['🔴','🟡','💖','🔵'][lamps%4];lamps++;
+      if(lamps===15){$('top').style.opacity=1;$('treeMsg').textContent='شجرتنا نورت. كل سنة وإنتي أجمل حاجة في حياتي';show();word('بحبك',3500)}
+    };
+    row.append(b);
+  }
+  $('tree').append(row);
+});
+
+/* ===== ورق احتفال بينزل طول الوقت ===== */
+if(!calm)setInterval(()=>{
+  if(document.hidden)return;
+  const d=document.createElement('span');d.textContent=['✨','❄','♥','🎊'][Math.random()*4|0];
+  d.style.cssText=`position:fixed;top:-30px;left:${Math.random()*96}vw;color:var(--gold);pointer-events:none;z-index:15`;
+  document.body.append(d);
+  d.animate([{transform:'none',opacity:.9},{transform:`translate(${Math.random()*80-40}px,${innerHeight+50}px) rotate(360deg)`,opacity:.2}],6000).onfinish=()=>d.remove();
+},450);
 </script>
 </body>
 </html>
